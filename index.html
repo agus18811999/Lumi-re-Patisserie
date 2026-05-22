@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumière Patisserie | The Art of French Baking</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'lumiere-base': '#fdfbf7',   /* Creamy Vanilla */
+                        'lumiere-gold': '#d4af37',   /* Standard Gold */
+                        'lumiere-choco': '#2c1810',  /* Dark Chocolate (No Black) */
+                        'lumiere-accent': '#e6d5b8', /* Champagne */
+                    },
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        script: ['Great Vibes', 'cursive'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 15s linear infinite',
+                        'shine': 'shine 3s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        },
+                        shine: {
+                            '0%': { backgroundPosition: '200% center' },
+                            '100%': { backgroundPosition: '-200% center' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fdfbf7; }
+        ::-webkit-scrollbar-thumb { background: #e6d5b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Gold Gradient Text */
+        .text-gold-gradient {
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% auto;
+            animation: shine 5s linear infinite;
+        }
+
+        .bg-gold-gradient {
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728);
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        body {
+            background: linear-gradient(135deg, #fdfbf7 0%, #fff5e6 100%);
+            color: #2c1810;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-lumiere-gold selection:text-white" x-data="lumiereApp()">
+
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-orange-100/30 rounded-full blur-[120px] translate-x-1/3 -translate-y-1/3"></div>
+        <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-yellow-100/30 rounded-full blur-[100px] -translate-x-1/3 translate-y-1/3"></div>
+    </div>
+
+    <nav class="fixed w-full z-50 transition-all duration-300" 
+         :class="isScrolled ? 'glass-panel py-3 shadow-lg shadow-orange-100/20' : 'bg-transparent py-6'"
+         @scroll.window="isScrolled = (window.pageYOffset > 20)">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            
+            <button class="md:hidden text-2xl text-lumiere-choco" @click="mobileMenu = true">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+
+            <a href="#" class="flex flex-col items-center group">
+                <span class="text-3xl font-serif font-bold tracking-widest text-lumiere-choco group-hover:text-lumiere-gold transition-colors">LUMIÈRE</span>
+                <span class="text-[8px] font-sans tracking-[0.4em] uppercase text-lumiere-gold">Patisserie Parisienne</span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8 text-xs font-bold tracking-[0.15em] uppercase text-lumiere-choco/80">
+                <a href="#home" class="hover:text-lumiere-gold transition relative group">Home<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-lumiere-gold transition-all group-hover:w-full"></span></a>
+                <a href="#flash-sale" class="text-red-800 hover:text-red-600 transition flex items-center gap-1"><i class="fa-solid fa-fire text-xs animate-pulse"></i> Hot From Oven</a>
+                <a href="#menu" class="hover:text-lumiere-gold transition relative group">Menu<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-lumiere-gold transition-all group-hover:w-full"></span></a>
+                <a href="#about" class="hover:text-lumiere-gold transition relative group">L'Histoire<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-lumiere-gold transition-all group-hover:w-full"></span></a>
+            </div>
+
+            <div class="flex items-center gap-5">
+                <button @click="searchOpen = true; $nextTick(() => $refs.searchInput.focus())" class="hover:text-lumiere-gold transition transform hover:scale-110">
+                    <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                </button>
+                
+                <button @click="cartOpen = true" class="relative hover:text-lumiere-gold transition transform hover:scale-110">
+                    <i class="fa-solid fa-basket-shopping text-lg"></i>
+                    <span x-show="cartTotalItems > 0" class="absolute -top-2 -right-2 w-4 h-4 bg-lumiere-choco text-white text-[9px] flex items-center justify-center rounded-full" x-text="cartTotalItems"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="relative pt-32 pb-20 lg:min-h-screen flex items-center overflow-hidden">
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                
+                <div class="lg:w-1/2 text-center lg:text-left space-y-8">
+                    <span class="font-script text-4xl text-lumiere-gold block mb-2" style="transform: rotate(-5deg);">Bienvenue à Paris</span>
+                    <h1 class="text-5xl lg:text-7xl font-serif text-lumiere-choco leading-[1.1]">
+                        Taste the <br>
+                        <span class="text-gold-gradient font-bold italic">Golden Layers</span>
+                        <br> of Perfection.
+                    </h1>
+                    <p class="text-lumiere-choco/60 text-lg font-light max-w-md mx-auto lg:mx-0 leading-relaxed">
+                        Rasakan sensasi croissant yang baru keluar dari oven, dibuat dengan 100% butter Prancis impor dan teknik lipatan rahasia warisan keluarga.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start pt-4">
+                        <a href="#menu" class="px-8 py-4 bg-lumiere-choco text-white rounded-full font-serif italic tracking-wide hover:bg-lumiere-gold hover:shadow-[0_10px_20px_-5px_rgba(212,175,55,0.4)] transition-all duration-300 transform hover:-translate-y-1">
+                            Explore Menu
+                        </a>
+                        <a href="#flash-sale" class="px-8 py-4 border border-lumiere-choco/30 text-lumiere-choco rounded-full font-sans text-xs font-bold uppercase tracking-widest hover:bg-white hover:border-white transition-all duration-300">
+                            View Flash Sale
+                        </a>
+                    </div>
+
+                    <div class="pt-8 flex items-center justify-center lg:justify-start gap-8 opacity-70 grayscale hover:grayscale-0 transition duration-500">
+                        <div class="flex flex-col items-center lg:items-start">
+                            <span class="text-2xl font-serif font-bold text-lumiere-gold">#1</span>
+                            <span class="text-[10px] uppercase tracking-widest">Best Croissant 2025</span>
+                        </div>
+                        <div class="w-px h-10 bg-lumiere-choco/20"></div>
+                        <div class="flex flex-col items-center lg:items-start">
+                            <span class="text-2xl font-serif font-bold text-lumiere-gold">4.9</span>
+                            <span class="text-[10px] uppercase tracking-widest">Michelin Rated</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:w-1/2 relative h-[500px] lg:h-[600px] flex items-center justify-center">
+                    <div class="absolute inset-0 border border-lumiere-gold/30 rounded-full scale-90 animate-spin-slow pointer-events-none"></div>
+                    <div class="absolute inset-0 border border-lumiere-gold/10 rounded-full scale-75 animate-spin-slow pointer-events-none" style="animation-direction: reverse;"></div>
+                    
+                    <div class="relative z-10 w-80 lg:w-96 animate-float drop-shadow-2xl">
+                        <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=1000&auto=format&fit=crop" class="rounded-full shadow-2xl shadow-orange-900/20 aspect-square object-cover border-8 border-white">
+                    </div>
+
+                    <div class="absolute top-20 right-10 bg-white/80 backdrop-blur p-4 rounded-xl shadow-lg animate-float" style="animation-delay: 1s;">
+                        <span class="text-xs font-bold block text-lumiere-choco">Elle & Vire Butter</span>
+                        <span class="text-[10px] text-lumiere-gold uppercase tracking-wider">Premium Ingredient</span>
+                    </div>
+                    <div class="absolute bottom-20 left-10 bg-white/80 backdrop-blur p-4 rounded-xl shadow-lg animate-float" style="animation-delay: 2s;">
+                        <span class="text-xs font-bold block text-lumiere-choco">27 Layers</span>
+                        <span class="text-[10px] text-lumiere-gold uppercase tracking-wider">Flaky Texture</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="about" class="py-24 relative overflow-hidden bg-[#fdfbf7]">
+        
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+            <div class="absolute top-20 left-10 w-96 h-96 bg-lumiere-gold/10 rounded-full blur-[100px]"></div>
+            <div class="absolute bottom-20 right-10 w-96 h-96 bg-lumiere-accent/20 rounded-full blur-[100px]"></div>
+            <div class="absolute inset-0 opacity-[0.03]" style="background-image: url('https://www.transparenttextures.com/patterns/cubes.png');"></div>
+        </div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+                
+                <div class="relative group perspective-1000">
+                    
+                    <div class="relative z-10 rounded-t-[15rem] rounded-b-[2rem] overflow-hidden border border-lumiere-gold/20 shadow-2xl shadow-lumiere-choco/10 transition-transform duration-700 group-hover:scale-[1.02]">
+                        <img src="https://bakefromscratch.com/wp-content/uploads/2016/08/BakeGateau_010.jpg" alt="Chef Kneading Dough" class="w-full h-[600px] object-cover filter sepia-[0.2] transition duration-1000 group-hover:sepia-0 group-hover:scale-110">
+                        
+                        <div class="absolute inset-0 bg-gradient-to-t from-lumiere-choco/60 via-transparent to-transparent opacity-60"></div>
+
+                        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md border border-white/30 px-6 py-2 rounded-full text-white font-serif italic text-lg tracking-wider">
+                            Est. Paris, 2010
+                        </div>
+                    </div>
+
+                    <div class="absolute top-20 -left-12 z-20 animate-float" style="animation-duration: 6s;">
+                        <div class="bg-[#fdfbf7] p-4 rounded-xl shadow-xl border border-lumiere-gold/20 flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-lumiere-gold/10 flex items-center justify-center text-lumiere-gold text-xl">
+                                <i class="fa-solid fa-wheat-awn"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-serif font-bold text-lumiere-choco text-sm">French Flour</h4>
+                                <p class="text-[10px] text-lumiere-choco/60 uppercase tracking-widest">T55 Imported</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="absolute bottom-32 -right-8 z-20 animate-float" style="animation-duration: 5s; animation-delay: 1s;">
+                        <div class="bg-white p-4 rounded-xl shadow-xl border border-lumiere-gold/20 flex items-center gap-3">
+                            <img src="https://upload.wikimedia.org/wikipedia/en/thumb/c/c3/Flag_of_France.svg/1200px-Flag_of_France.svg.png" class="w-10 h-10 rounded-full object-cover shadow-sm border border-gray-100">
+                            <div>
+                                <h4 class="font-serif font-bold text-lumiere-choco text-sm">Authéntique</h4>
+                                <p class="text-[10px] text-lumiere-choco/60 uppercase tracking-widest">Taste of Paris</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="absolute top-4 left-4 w-full h-full rounded-t-[15rem] rounded-b-[2rem] border-2 border-lumiere-gold/30 -z-10 group-hover:top-6 group-hover:left-6 transition-all duration-500"></div>
+                </div>
+
+                <div class="space-y-8">
+                    
+                    <div>
+                        <span class="font-script text-4xl text-lumiere-gold block mb-1 transform -rotate-1">L'Histoire de Lumière</span>
+                        <h2 class="text-4xl md:text-5xl font-serif text-lumiere-choco leading-tight">
+                            Baking Artistry, <br>
+                            <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-lumiere-gold to-orange-400">Passed Down</span> Through Generations.
+                        </h2>
+                    </div>
+
+                    <p class="text-lumiere-choco/70 font-light leading-relaxed text-lg border-l-4 border-lumiere-gold/30 pl-6">
+                        "Kami tidak sekadar memanggang roti; kami menciptakan kenangan. Setiap lapisan croissant kami menceritakan kisah kesabaran, presisi, dan cinta pada tradisi patisserie Prancis yang tak lekang oleh waktu."
+                    </p>
+
+                    <div class="grid grid-cols-1 gap-5 pt-4">
+                        
+                        <div class="group/card relative p-6 bg-white border border-lumiere-gold/10 rounded-2xl shadow-sm hover:shadow-[0_10px_30px_-10px_rgba(212,175,55,0.3)] transition-all duration-300 hover:-translate-y-1 cursor-default overflow-hidden">
+                            <div class="absolute top-0 right-0 w-24 h-24 bg-lumiere-gold/5 rounded-bl-[4rem] transition-all group-hover/card:bg-lumiere-gold/10"></div>
+                            <div class="flex items-start gap-5 relative z-10">
+                                <div class="w-14 h-14 rounded-full bg-lumiere-base border border-lumiere-gold/20 flex items-center justify-center text-lumiere-gold text-2xl group-hover/card:scale-110 transition-transform duration-300">
+                                    <i class="fa-solid fa-cube"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-serif font-bold text-lumiere-choco text-lg mb-1 group-hover/card:text-lumiere-gold transition-colors">Elle & Vire Butter</h4>
+                                    <p class="text-sm text-lumiere-choco/60 font-light">Menggunakan 100% mentega Normandia asli untuk aroma yang kaya dan tekstur flaky yang sempurna.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="group/card relative p-6 bg-white border border-lumiere-gold/10 rounded-2xl shadow-sm hover:shadow-[0_10px_30px_-10px_rgba(212,175,55,0.3)] transition-all duration-300 hover:-translate-y-1 cursor-default overflow-hidden">
+                            <div class="absolute top-0 right-0 w-24 h-24 bg-lumiere-gold/5 rounded-bl-[4rem] transition-all group-hover/card:bg-lumiere-gold/10"></div>
+                            <div class="flex items-start gap-5 relative z-10">
+                                <div class="w-14 h-14 rounded-full bg-lumiere-base border border-lumiere-gold/20 flex items-center justify-center text-lumiere-gold text-2xl group-hover/card:scale-110 transition-transform duration-300">
+                                    <i class="fa-regular fa-clock"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-serif font-bold text-lumiere-choco text-lg mb-1 group-hover/card:text-lumiere-gold transition-colors">72-Hour Process</h4>
+                                    <p class="text-sm text-lumiere-choco/60 font-light">Dough kami difermentasi perlahan selama 3 hari untuk mengembangkan rasa kompleks dan struktur sarang lebah yang khas.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="group/card relative p-6 bg-white border border-lumiere-gold/10 rounded-2xl shadow-sm hover:shadow-[0_10px_30px_-10px_rgba(212,175,55,0.3)] transition-all duration-300 hover:-translate-y-1 cursor-default overflow-hidden">
+                            <div class="absolute top-0 right-0 w-24 h-24 bg-lumiere-gold/5 rounded-bl-[4rem] transition-all group-hover/card:bg-lumiere-gold/10"></div>
+                            <div class="flex items-start gap-5 relative z-10">
+                                <div class="w-14 h-14 rounded-full bg-lumiere-base border border-lumiere-gold/20 flex items-center justify-center text-lumiere-gold text-2xl group-hover/card:scale-110 transition-transform duration-300">
+                                    <i class="fa-solid fa-fire-burner"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-serif font-bold text-lumiere-choco text-lg mb-1 group-hover/card:text-lumiere-gold transition-colors">Bake Every 4 Hours</h4>
+                                    <p class="text-sm text-lumiere-choco/60 font-light">Kami memanggang dalam batch kecil sepanjang hari untuk menjamin kehangatan dan kerenyahan saat Anda membeli.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="pt-6 flex items-center justify-between border-t border-lumiere-gold/20 mt-4">
+                        <div class="flex flex-col">
+                            <span class="font-script text-3xl text-lumiere-choco opacity-80">Chef Jean-Pierre</span>
+                            <span class="text-[10px] uppercase tracking-widest text-lumiere-gold font-bold">Master Pâtissier</span>
+                        </div>
+                        <a href="#menu" class="group flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-lumiere-choco hover:text-lumiere-gold transition-colors">
+                            Discover Our Pastry <span class="w-8 h-8 rounded-full border border-lumiere-choco/20 flex items-center justify-center group-hover:bg-lumiere-gold group-hover:border-lumiere-gold group-hover:text-white transition-all"><i class="fa-solid fa-arrow-right -rotate-45 group-hover:rotate-0 transition-transform"></i></span>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+   <section id="flash-sale" class="py-24 relative bg-[#1a0f0a] overflow-hidden">
+        
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-orange-600/20 rounded-full blur-[120px] pointer-events-none animate-pulse" style="animation-duration: 4s;"></div>
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 mix-blend-overlay"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            
+            <div class="flex flex-col md:flex-row items-end justify-between mb-16 gap-8 border-b border-white/10 pb-8">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-900/30 border border-red-500/30 backdrop-blur-md mb-3">
+                        <span class="relative flex h-2 w-2">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                        </span>
+                        <span class="text-red-400 font-bold tracking-[0.2em] text-[10px] uppercase">Live Baking Status</span>
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-serif text-white leading-none">
+                        Hot from <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#d4af37] via-[#fcf6ba] to-[#aa771c] italic">Oven.</span>
+                    </h2>
+                </div>
+                
+              <div class="flex items-center gap-4 sm:gap-6" x-data="timer()" x-init="start()">
+                    <div class="flex flex-col items-center">
+                        <div class="text-4xl sm:text-5xl font-serif text-white font-medium" x-text="hours">00</div>
+                        <span class="text-[9px] text-lumiere-gold uppercase tracking-widest mt-1">Hours</span>
+                    </div>
+                    <span class="text-3xl text-white/20 font-serif -mt-4">:</span>
+                    <div class="flex flex-col items-center">
+                        <div class="text-4xl sm:text-5xl font-serif text-white font-medium" x-text="minutes">00</div>
+                        <span class="text-[9px] text-lumiere-gold uppercase tracking-widest mt-1">Mins</span>
+                    </div>
+                    <span class="text-3xl text-white/20 font-serif -mt-4">:</span>
+                    <div class="flex flex-col items-center">
+                        <div class="text-4xl sm:text-5xl font-serif text-white font-medium" x-text="seconds">00</div>
+                        <span class="text-[9px] text-lumiere-gold uppercase tracking-widest mt-1">Secs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex overflow-x-auto gap-8 pb-12 hide-scroll snap-x snap-mandatory px-2">
+                <template x-for="item in flashItems" :key="item.id">
+                    
+                    <div class="min-w-[340px] md:min-w-[380px] relative group snap-center">
+                        
+                        <div class="absolute -inset-0.5 bg-gradient-to-r from-lumiere-gold to-orange-500 rounded-[2rem] opacity-0 group-hover:opacity-75 blur transition duration-500"></div>
+                        
+                        <div class="relative h-full bg-[#251610] rounded-[2rem] overflow-hidden border border-white/5 flex flex-col">
+                            
+                            <div class="h-64 relative overflow-hidden">
+                                <div class="absolute top-4 left-4 z-20">
+                                    <div class="bg-gradient-to-r from-red-600 to-orange-600 text-white text-[10px] font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-lg flex items-center gap-2">
+                                        <i class="fa-solid fa-fire animate-pulse"></i> 30% OFF
+                                    </div>
+                                </div>
+                                
+                                <img :src="item.image" class="w-full h-full object-cover opacity-90 transition duration-700 group-hover:scale-110 group-hover:opacity-100">
+                                
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#251610] via-transparent to-transparent opacity-90"></div>
+                            </div>
+
+                            <div class="p-8 pt-2 flex flex-col flex-1">
+                                <h3 class="text-2xl font-serif text-white mb-2 leading-tight group-hover:text-lumiere-gold transition-colors" x-text="item.name"></h3>
+                                
+                                <div class="mt-2 mb-6">
+                                    <div class="flex justify-between text-[10px] uppercase tracking-widest mb-2 font-bold">
+                                        <span class="text-lumiere-gold/80">Stock Available</span>
+                                        <span class="text-white" x-text="`${item.stock}%`"></span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-[#d4af37] via-[#fcf6ba] to-[#d4af37] animate-shine" 
+                                             :style="`width: ${item.stock}%; background-size: 200% auto;`"></div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto flex items-end justify-between border-t border-white/10 pt-6">
+                                    <div class="flex flex-col">
+                                        <span class="text-xs text-white/40 line-through font-sans" x-text="formatRupiah(item.originalPrice)"></span>
+                                        <span class="text-2xl font-serif text-white" x-text="formatRupiah(item.price)"></span>
+                                    </div>
+
+                                    <button @click="addToCart(item)" class="relative overflow-hidden w-12 h-12 rounded-full bg-lumiere-gold text-lumiere-choco flex items-center justify-center group/btn shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:w-32 transition-all duration-500 ease-out">
+                                        <i class="fa-solid fa-plus text-lg absolute transition-transform duration-300 group-hover/btn:-translate-x-8"></i>
+                                        <span class="absolute opacity-0 group-hover/btn:opacity-100 text-[10px] font-bold uppercase tracking-widest translate-x-8 group-hover/btn:translate-x-2 transition-all duration-300 whitespace-nowrap">
+                                            Add
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </template>
+            </div>
+            
+        </div>
+    </section>
+    <section id="promo" class="py-20 relative bg-[#fdfbf7] border-b border-lumiere-gold/10 overflow-hidden">
+        
+        <div class="absolute top-0 left-0 w-full h-full pointer-events-none">
+            <div class="absolute -top-20 -left-20 w-96 h-96 bg-orange-100/40 rounded-full blur-[80px]"></div>
+            <div class="absolute -bottom-20 -right-20 w-96 h-96 bg-lumiere-gold/5 rounded-full blur-[80px]"></div>
+        </div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            
+            <div class="flex flex-col md:flex-row justify-between items-end mb-10 px-2">
+                <div>
+                    <span class="font-script text-3xl text-lumiere-gold transform -rotate-2 inline-block mb-1">Spécial Pour Vous</span>
+                    <h2 class="text-3xl md:text-4xl font-serif text-lumiere-choco">
+                        Gourmet <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-lumiere-gold to-orange-400">Privileges</span>
+                    </h2>
+                </div>
+                
+                <div class="hidden md:flex gap-3">
+                    <button @click="document.getElementById('promoContainer').scrollBy({left: -400, behavior: 'smooth'})" class="w-10 h-10 rounded-full border border-lumiere-choco/10 text-lumiere-choco hover:bg-lumiere-choco hover:text-white transition flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <button @click="document.getElementById('promoContainer').scrollBy({left: 400, behavior: 'smooth'})" class="w-10 h-10 rounded-full border border-lumiere-choco/10 text-lumiere-choco hover:bg-lumiere-choco hover:text-white transition flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="promoContainer" class="flex overflow-x-auto gap-6 pb-12 hide-scroll snap-x snap-mandatory px-2">
+                
+                <div class="relative min-w-[320px] md:min-w-[400px] h-64 rounded-[2rem] overflow-hidden shrink-0 snap-center group shadow-xl shadow-orange-900/5 hover:-translate-y-2 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-90 transition duration-1000 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#2c1810]/90 via-[#2c1810]/40 to-transparent"></div>
+                    
+                    <div class="absolute -right-4 -bottom-8 text-9xl font-serif text-white opacity-10 select-none">20%</div>
+
+                    <div class="absolute inset-0 p-8 flex flex-col justify-between">
+                        <div>
+                            <span class="bg-lumiere-gold/20 backdrop-blur border border-lumiere-gold/30 text-lumiere-gold text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
+                                New Member
+                            </span>
+                            <h3 class="text-2xl font-serif text-white mt-3 leading-tight">
+                                First <span class="italic text-lumiere-gold">Bite</span>
+                            </h3>
+                            <p class="text-white/70 text-xs mt-1 font-light max-w-[200px]">
+                                Diskon 20% untuk pembelian pertama tanpa minimum order.
+                            </p>
+                        </div>
+
+                        <div x-data="{ copied: false, code: 'PARIS20' }" 
+                             @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
+                             class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-1.5 flex justify-between items-center cursor-pointer hover:bg-white/20 transition group/btn">
+                            <div class="pl-3">
+                                <span class="block text-[9px] text-lumiere-gold uppercase tracking-wider">Tap to Copy</span>
+                                <span class="font-mono text-lg text-white tracking-widest font-bold" x-text="code"></span>
+                            </div>
+                            <div class="w-10 h-10 bg-lumiere-gold rounded-lg flex items-center justify-center text-lumiere-choco group-hover/btn:scale-105 transition-transform">
+                                <i class="fa-regular" :class="copied ? 'fa-circle-check' : 'fa-copy'"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative min-w-[320px] md:min-w-[400px] h-64 rounded-[2rem] overflow-hidden shrink-0 snap-center group shadow-xl shadow-orange-900/5 hover:-translate-y-2 transition-transform duration-500 bg-[#f4e4bc]">
+                    <img src="https://images.unsplash.com/photo-1626803775151-61d756612fcd?auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-10 mix-blend-multiply">
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#f4e4bc] via-[#f4e4bc]/80 to-transparent"></div>
+                    
+                    <div class="absolute -right-4 -bottom-8 text-9xl font-serif text-lumiere-choco opacity-5 select-none">15%</div>
+
+                    <div class="absolute inset-0 p-8 flex flex-col justify-between">
+                        <div>
+                            <span class="bg-lumiere-choco/10 border border-lumiere-choco/20 text-lumiere-choco text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
+                                Bundle Deal
+                            </span>
+                            <h3 class="text-2xl font-serif text-lumiere-choco mt-3 leading-tight">
+                                Sweet <span class="italic text-orange-600">Box</span>
+                            </h3>
+                            <p class="text-lumiere-choco/70 text-xs mt-1 font-light max-w-[200px]">
+                                Hemat 15% untuk pembelian Box of 6 Croissants varian apa saja.
+                            </p>
+                        </div>
+
+                        <div x-data="{ copied: false, code: 'SWEETBOX' }" 
+                             @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
+                             class="bg-white/40 backdrop-blur-md border border-lumiere-choco/10 rounded-xl p-1.5 flex justify-between items-center cursor-pointer hover:bg-white/60 transition group/btn">
+                            <div class="pl-3">
+                                <span class="block text-[9px] text-lumiere-choco/60 uppercase tracking-wider">Tap to Copy</span>
+                                <span class="font-mono text-lg text-lumiere-choco tracking-widest font-bold" x-text="code"></span>
+                            </div>
+                            <div class="w-10 h-10 bg-lumiere-choco rounded-lg flex items-center justify-center text-lumiere-gold group-hover/btn:scale-105 transition-transform">
+                                <i class="fa-regular" :class="copied ? 'fa-circle-check' : 'fa-copy'"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative min-w-[320px] md:min-w-[400px] h-64 rounded-[2rem] overflow-hidden shrink-0 snap-center group shadow-xl shadow-orange-900/5 hover:-translate-y-2 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-80 transition duration-1000 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#1a1a1a]/95 via-[#1a1a1a]/60 to-transparent"></div>
+                    
+                    <div class="absolute -right-4 -bottom-8 text-9xl font-serif text-white opacity-5 select-none">FREE</div>
+
+                    <div class="absolute inset-0 p-8 flex flex-col justify-between">
+                        <div>
+                            <span class="bg-green-900/50 border border-green-500/30 text-green-400 text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
+                                Limited Time
+                            </span>
+                            <h3 class="text-2xl font-serif text-white mt-3 leading-tight">
+                                Paris to <span class="italic text-green-400">Home</span>
+                            </h3>
+                            <p class="text-white/70 text-xs mt-1 font-light max-w-[200px]">
+                                Gratis ongkir ke seluruh Jakarta untuk pesanan di atas 150rb.
+                            </p>
+                        </div>
+
+                        <div x-data="{ copied: false, code: 'FREESHIP' }" 
+                             @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
+                             class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-1.5 flex justify-between items-center cursor-pointer hover:bg-white/20 transition group/btn">
+                            <div class="pl-3">
+                                <span class="block text-[9px] text-green-200 uppercase tracking-wider">Tap to Copy</span>
+                                <span class="font-mono text-lg text-white tracking-widest font-bold" x-text="code"></span>
+                            </div>
+                            <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center text-white group-hover/btn:scale-105 transition-transform">
+                                <i class="fa-regular" :class="copied ? 'fa-circle-check' : 'fa-truck-fast'"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative min-w-[320px] md:min-w-[400px] h-64 rounded-[2rem] overflow-hidden shrink-0 snap-center group shadow-xl shadow-orange-900/5 hover:-translate-y-2 transition-transform duration-500 bg-[#fce7e7]">
+                    <img src="https://images.unsplash.com/photo-1569864358642-9d1684040f43?auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-10 mix-blend-multiply">
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#fce7e7] via-[#fce7e7]/80 to-transparent"></div>
+                    
+                    <div class="absolute -right-4 -bottom-8 text-9xl font-serif text-pink-900 opacity-5 select-none">Gift</div>
+
+                    <div class="absolute inset-0 p-8 flex flex-col justify-between">
+                        <div>
+                            <span class="bg-pink-900/10 border border-pink-900/20 text-pink-700 text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
+                                Gifting
+                            </span>
+                            <h3 class="text-2xl font-serif text-pink-900 mt-3 leading-tight">
+                                Love <span class="italic text-pink-600">Language</span>
+                            </h3>
+                            <p class="text-pink-900/70 text-xs mt-1 font-light max-w-[200px]">
+                                Potongan 50rb untuk pembelian Hampers Macaron.
+                            </p>
+                        </div>
+
+                        <div x-data="{ copied: false, code: 'GIFT50' }" 
+                             @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
+                             class="bg-white/40 backdrop-blur-md border border-pink-900/10 rounded-xl p-1.5 flex justify-between items-center cursor-pointer hover:bg-white/60 transition group/btn">
+                            <div class="pl-3">
+                                <span class="block text-[9px] text-pink-900/60 uppercase tracking-wider">Tap to Copy</span>
+                                <span class="font-mono text-lg text-pink-900 tracking-widest font-bold" x-text="code"></span>
+                            </div>
+                            <div class="w-10 h-10 bg-pink-400 rounded-lg flex items-center justify-center text-white group-hover/btn:scale-105 transition-transform">
+                                <i class="fa-regular" :class="copied ? 'fa-circle-check' : 'fa-gift'"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+   <section id="menu" class="py-24 relative bg-[#fdfbf7] overflow-hidden">
+        
+        <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-orange-50/50 rounded-full blur-[100px] pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
+        <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-yellow-50/50 rounded-full blur-[100px] pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            
+            <div class="text-center mb-16">
+                <span class="font-script text-4xl text-lumiere-gold block mb-3 transform -rotate-2">Notre Menu</span>
+                <h2 class="text-4xl md:text-5xl font-serif text-lumiere-choco mb-6">
+                    Curated <span class="italic text-lumiere-gold">Delicacies</span>
+                </h2>
+                
+                <div class="flex flex-wrap justify-center gap-3 mt-8">
+                    <template x-for="cat in categories" :key="cat">
+                        <button @click="activeCategory = cat" 
+                                :class="activeCategory === cat ? 'bg-lumiere-choco text-white shadow-lg shadow-lumiere-choco/20 border-lumiere-choco' : 'bg-white text-lumiere-choco/60 hover:text-lumiere-choco border-lumiere-choco/10 hover:border-lumiere-choco/30'"
+                                class="px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.15em] transition-all duration-300 border backdrop-blur-sm">
+                            <span x-text="cat"></span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <template x-for="product in filteredProducts" :key="product.id">
+                    
+                    <div class="group relative bg-white rounded-[2rem] border border-lumiere-gold/10 overflow-hidden hover:shadow-[0_20px_50px_-15px_rgba(212,175,55,0.15)] transition-all duration-500 hover:-translate-y-2 flex flex-col h-[480px]">
+                        
+                        <div class="absolute inset-0 border-2 border-lumiere-gold/0 group-hover:border-lumiere-gold/20 rounded-[2rem] transition-all duration-500 pointer-events-none z-20"></div>
+
+                        <div class="relative h-64 m-2 rounded-[1.8rem] overflow-hidden">
+                            <img :src="product.image" class="w-full h-full object-cover transition duration-[1.5s] group-hover:scale-110">
+                            
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-500"></div>
+                            
+                            <span class="absolute top-4 left-4 bg-white/90 backdrop-blur text-lumiere-choco text-[9px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-sm border border-lumiere-gold/20" x-text="product.category"></span>
+                            
+                            <button class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 backdrop-blur flex items-center justify-center text-lumiere-choco/40 hover:text-red-500 hover:bg-white transition shadow-sm z-30">
+                                <i class="fa-regular fa-heart text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div class="px-6 pt-4 pb-6 flex flex-col flex-1 relative">
+                            <div class="w-8 h-0.5 bg-lumiere-gold/30 mb-3"></div>
+                            
+                            <h3 class="text-xl font-serif font-bold text-lumiere-choco mb-2 group-hover:text-lumiere-gold transition-colors leading-tight cursor-pointer" x-text="product.name"></h3>
+                            
+                            <p class="text-xs text-lumiere-choco/50 line-clamp-2 leading-relaxed font-light mb-4">
+                                Dibuat dengan 100% butter Prancis impor (Elle & Vire) dan teknik artisan tradisional.
+                            </p>
+                            
+                            <div class="mt-auto flex items-center justify-between border-t border-lumiere-gold/10 pt-5">
+                                <div class="flex flex-col">
+                                    <span class="text-[9px] text-lumiere-choco/40 uppercase tracking-wider font-bold">Price</span>
+                                    <span class="text-lg font-serif font-bold text-lumiere-choco" x-text="formatRupiah(product.price)"></span>
+                                </div>
+                                
+                              <button @click="addToCart(product)" class="w-10 h-10 rounded-full bg-lumiere-choco text-lumiere-gold border border-lumiere-choco hover:bg-lumiere-gold hover:text-white hover:border-lumiere-gold transition-all duration-300 flex items-center justify-center shadow-md hover:shadow-lg hover:-translate-y-0.5 z-30">
+                                    <i class="fa-solid fa-bag-shopping text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </template>
+            </div>
+            
+            <div class="text-center mt-16">
+                <a href="#" class="inline-flex items-center gap-3 px-8 py-4 border border-lumiere-choco/20 rounded-full text-xs font-bold uppercase tracking-widest text-lumiere-choco hover:bg-lumiere-choco hover:text-white hover:border-lumiere-choco transition-all duration-300 group">
+                    View Full Menu <i class="fa-solid fa-arrow-right-long group-hover:translate-x-1 transition-transform"></i>
+                </a>
+            </div>
+
+        </div>
+    </section>
+    <section id="feedback" class="py-24 relative bg-[#fdfbf7] overflow-hidden" x-data="{ rating: 0, hoverRating: 0, submitted: false }">
+        
+        <div class="absolute inset-0 pointer-events-none">
+            <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-lumiere-gold/5 rounded-full blur-[100px] translate-x-1/3 -translate-y-1/3"></div>
+            <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-orange-50/60 rounded-full blur-[100px] -translate-x-1/3 translate-y-1/3"></div>
+            <div class="absolute inset-0 opacity-[0.03]" style="background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');"></div>
+        </div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                
+                <div class="relative group">
+                    <div class="absolute -top-4 -left-4 w-full h-full border border-lumiere-gold/20 rounded-[2.5rem] -z-10 group-hover:-top-2 group-hover:-left-2 transition-all duration-500"></div>
+                    
+                    <div class="relative bg-white border border-lumiere-gold/10 p-8 md:p-12 rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(44,24,16,0.05)] overflow-hidden">
+                        
+                        <div class="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
+                            <i class="fa-solid fa-feather-pointed text-9xl text-lumiere-choco"></i>
+                        </div>
+
+                        <div x-show="!submitted" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100">
+                            <span class="font-script text-3xl text-lumiere-gold mb-2 block">Votre Avis</span>
+                            <h3 class="text-3xl font-serif text-lumiere-choco mb-6">Tell Us Your <span class="italic">Story</span></h3>
+                            
+                            <div class="mb-8 flex flex-col items-center justify-center py-6 bg-[#fdfbf7] rounded-2xl border border-lumiere-gold/10 border-dashed">
+                                <span class="text-[10px] uppercase tracking-widest text-lumiere-choco/50 font-bold mb-3">Rate your experience</span>
+                                <div class="flex gap-2">
+                                    <template x-for="i in 5">
+                                        <button @click="rating = i" @mouseenter="hoverRating = i" @mouseleave="hoverRating = 0" 
+                                                class="text-3xl transition-transform duration-200 hover:scale-110 focus:outline-none p-1">
+                                            <i class="fa-solid fa-star transition-colors duration-200 drop-shadow-sm" 
+                                               :class="(hoverRating >= i || rating >= i) ? 'text-lumiere-gold' : 'text-lumiere-choco/10'"></i>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div class="space-y-5">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div class="space-y-1">
+                                        <label class="text-[9px] uppercase tracking-widest text-lumiere-choco/60 font-bold ml-2">Name</label>
+                                        <input type="text" placeholder="Madame / Monsieur" class="w-full bg-[#fdfbf7] border border-lumiere-choco/10 rounded-xl px-5 py-3 text-lumiere-choco focus:outline-none focus:border-lumiere-gold focus:bg-white transition-all">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="text-[9px] uppercase tracking-widest text-lumiere-choco/60 font-bold ml-2">Favorite Item</label>
+                                        <select class="w-full bg-[#fdfbf7] border border-lumiere-choco/10 rounded-xl px-5 py-3 text-lumiere-choco focus:outline-none focus:border-lumiere-gold focus:bg-white transition-all cursor-pointer">
+                                            <option>Croissant au Beurre</option>
+                                            <option>Strawberry Fraisier</option>
+                                            <option>Opera Cake</option>
+                                            <option>Macaron</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-1">
+                                    <label class="text-[9px] uppercase tracking-widest text-lumiere-choco/60 font-bold ml-2">Review</label>
+                                    <textarea rows="3" placeholder="How was the taste?" class="w-full bg-[#fdfbf7] border border-lumiere-choco/10 rounded-xl px-5 py-3 text-lumiere-choco focus:outline-none focus:border-lumiere-gold focus:bg-white transition-all resize-none"></textarea>
+                                </div>
+
+                                <button @click="if(rating > 0) submitted = true" :class="rating > 0 ? 'bg-lumiere-choco hover:bg-lumiere-gold hover:text-white shadow-lg' : 'bg-gray-200 text-gray-400 cursor-not-allowed'" class="w-full py-4 rounded-xl font-bold uppercase tracking-widest text-xs text-white transition-all duration-300 flex justify-center items-center gap-2 group/btn">
+                                    <span>Envoyer</span>
+                                    <i class="fa-solid fa-paper-plane group-hover/btn:translate-x-1 transition-transform"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div x-show="submitted" class="text-center py-16" style="display: none;" x-transition:enter="transition ease-out duration-700 delay-200" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
+                            <div class="w-24 h-24 bg-lumiere-gold/10 rounded-full flex items-center justify-center mx-auto mb-6 text-lumiere-gold text-4xl shadow-inner border border-lumiere-gold/20">
+                                <i class="fa-solid fa-envelope-circle-check animate-bounce"></i>
+                            </div>
+                            <h3 class="text-3xl font-serif text-lumiere-choco mb-2">Merci Beaucoup!</h3>
+                            <p class="text-lumiere-choco/60 text-sm mb-8 font-light max-w-xs mx-auto">Ulasan Anda sangat berarti bagi kami. Sebagai tanda terima kasih, voucher diskon telah dikirim ke email Anda.</p>
+                            <button @click="submitted = false; rating = 0" class="text-lumiere-gold font-bold uppercase tracking-widest text-xs hover:text-lumiere-choco transition border-b border-lumiere-gold/30 pb-1">Write Another</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative pl-0 lg:pl-10 h-full flex flex-col justify-center">
+                    
+                    <div class="mb-10 text-left">
+                        <span class="text-lumiere-gold font-bold uppercase tracking-[0.2em] text-[10px] mb-2 block">Word of Mouth</span>
+                        <h2 class="text-4xl md:text-5xl font-serif text-lumiere-choco leading-tight">
+                            Loved by <br> <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-lumiere-gold to-orange-400">Connoisseurs</span>
+                        </h2>
+                    </div>
+
+                    <div class="space-y-6 relative">
+                        <div class="absolute left-6 top-6 bottom-6 w-px bg-gradient-to-b from-lumiere-gold/50 to-transparent opacity-30"></div>
+
+                        <div class="relative ml-0 hover:ml-4 transition-all duration-500 group">
+                            <div class="absolute inset-0 bg-white/60 backdrop-blur-sm border border-white rounded-2xl shadow-sm transform translate-y-2 translate-x-2"></div>
+                            <div class="relative bg-white p-6 rounded-2xl border border-lumiere-gold/10 shadow-lg flex gap-4 items-start">
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80" class="w-12 h-12 rounded-full object-cover border border-lumiere-gold/30">
+                                <div>
+                                    <div class="flex text-lumiere-gold text-[10px] mb-2">
+                                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                    </div>
+                                    <p class="text-sm text-lumiere-choco/80 italic mb-3">"Tekstur croissant-nya luar biasa! Renyah di luar, lembut dan berongga sempurna di dalam. Persis seperti yang saya makan di Paris."</p>
+                                    <h4 class="font-bold text-lumiere-choco text-xs uppercase tracking-wide">Clarissa P.</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative ml-0 hover:ml-4 transition-all duration-500 group delay-100">
+                             <div class="absolute -right-4 -top-4 text-6xl font-serif text-lumiere-gold opacity-10">"</div>
+                             <div class="relative bg-white/80 backdrop-blur-md p-6 rounded-2xl border border-lumiere-gold/20 shadow-xl flex gap-4 items-start z-10">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" class="w-12 h-12 rounded-full object-cover border border-lumiere-gold/30">
+                                <div>
+                                    <div class="flex text-lumiere-gold text-[10px] mb-2">
+                                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                    </div>
+                                    <p class="text-sm text-lumiere-choco/80 italic mb-3">"Opera Cake terbaik di Jakarta. Layer kopinya terasa kuat tapi balance dengan cokelatnya. Sangat premium."</p>
+                                    <h4 class="font-bold text-lumiere-choco text-xs uppercase tracking-wide">Adrian W.</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <section id="contact" class="py-24 relative bg-[#fdfbf7] overflow-hidden">
+        
+        <div class="absolute top-1/2 left-0 w-64 h-64 bg-lumiere-gold/5 rounded-full blur-[80px] -translate-y-1/2"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-orange-50/50 rounded-full blur-[100px] translate-y-1/3"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            
+            <div class="text-center mb-16">
+                <span class="font-script text-4xl text-lumiere-gold block mb-2">Rendez-vous</span>
+                <h2 class="text-4xl md:text-5xl font-serif text-lumiere-choco">
+                    Visit Our <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-lumiere-gold to-orange-400">Boutique</span>
+                </h2>
+                <p class="text-lumiere-choco/60 mt-4 font-light text-sm max-w-lg mx-auto">
+                    Rasakan aroma butter yang memenuhi ruangan. Kami menantikan kehadiran Anda di flagship store kami.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                
+                <div class="lg:col-span-5 flex flex-col gap-6">
+                    
+                    <a href="https://wa.me/6281234567890" target="_blank" class="group relative p-8 bg-white border border-lumiere-gold/10 rounded-[2rem] shadow-[0_10px_40px_-15px_rgba(212,175,55,0.1)] hover:shadow-[0_20px_50px_-10px_rgba(212,175,55,0.2)] hover:border-lumiere-gold/30 transition-all duration-500 hover:-translate-y-1">
+                        <div class="flex items-start gap-6">
+                            <div class="w-14 h-14 rounded-2xl bg-[#fdfbf7] border border-lumiere-gold/20 flex items-center justify-center text-lumiere-gold text-2xl group-hover:bg-lumiere-gold group-hover:text-white transition-colors duration-300 shrink-0">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-center mb-1">
+                                    <h4 class="font-serif font-bold text-lumiere-choco text-lg">Lumière Concierge</h4>
+                                    <i class="fa-solid fa-arrow-right -rotate-45 text-lumiere-gold/50 group-hover:text-lumiere-gold group-hover:rotate-0 transition-transform duration-500"></i>
+                                </div>
+                                <p class="text-xs text-lumiere-choco/60 mb-3 leading-relaxed">Pemesanan kue ulang tahun, catering, atau pertanyaan seputar menu.</p>
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-lumiere-gold border-b border-lumiere-gold/20 pb-0.5 group-hover:border-lumiere-gold transition-colors">Chat Us Now</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <a href="mailto:bonjour@lumiere.id" class="group relative p-8 bg-white border border-lumiere-gold/10 rounded-[2rem] shadow-[0_10px_40px_-15px_rgba(212,175,55,0.1)] hover:shadow-[0_20px_50px_-10px_rgba(212,175,55,0.2)] hover:border-lumiere-gold/30 transition-all duration-500 hover:-translate-y-1">
+                        <div class="flex items-start gap-6">
+                            <div class="w-14 h-14 rounded-2xl bg-[#fdfbf7] border border-lumiere-gold/20 flex items-center justify-center text-lumiere-choco text-xl group-hover:bg-lumiere-choco group-hover:text-lumiere-gold transition-colors duration-300 shrink-0">
+                                <i class="fa-regular fa-envelope-open"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-center mb-1">
+                                    <h4 class="font-serif font-bold text-lumiere-choco text-lg">Private Events</h4>
+                                    <i class="fa-solid fa-arrow-right -rotate-45 text-lumiere-choco/30 group-hover:text-lumiere-choco group-hover:rotate-0 transition-transform duration-500"></i>
+                                </div>
+                                <p class="text-xs text-lumiere-choco/60 mb-3 leading-relaxed">Kolaborasi brand, wedding hampers, dan pesanan korporat.</p>
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-lumiere-choco/60 border-b border-lumiere-choco/10 pb-0.5 group-hover:text-lumiere-choco group-hover:border-lumiere-choco transition-colors">Send Inquiry</span>
+                            </div>
+                        </div>
+                    </a>
+
+                </div>
+
+                <div class="lg:col-span-7 h-full min-h-[450px]">
+                    <div class="relative w-full h-full rounded-[3rem] overflow-hidden shadow-2xl shadow-lumiere-choco/5 border border-white group">
+                        
+                        <div class="absolute inset-0 bg-[#fdfbf7]/20 mix-blend-color z-10 pointer-events-none"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#fdfbf7] via-transparent to-transparent z-10 pointer-events-none"></div>
+
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.297463567475!2d106.80234931476885!3d-6.224453995494056!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f150156e9c2d%3A0x67307223631336e9!2sSenayan%20City!5e0!3m2!1sen!2sid!4v1677654321098!5m2!1sen!2sid" 
+                            width="100%" 
+                            height="100%" 
+                            style="border:0; filter: grayscale(100%) sepia(20%) contrast(1.1) opacity(0.9);" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade"
+                            class="scale-110 group-hover:scale-100 transition-transform duration-[2s]">
+                        </iframe>
+
+                        <div class="absolute bottom-8 left-8 bg-white/90 backdrop-blur-xl p-6 rounded-[2rem] border border-lumiere-gold/20 shadow-xl z-20 max-w-xs group-hover:-translate-y-2 transition-transform duration-500">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-lumiere-choco text-lumiere-gold flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <h5 class="font-serif font-bold text-lumiere-choco text-lg">Lumière HQ</h5>
+                                    <p class="text-xs text-lumiere-choco/60 mt-1 mb-3 font-sans">Senayan City, Level 1<br>Jakarta Selatan, ID</p>
+                                    
+                                    <div class="flex items-center gap-2 text-[9px] font-bold uppercase tracking-widest text-green-700 bg-green-50 px-3 py-1.5 rounded-full w-fit border border-green-100">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Open Daily: 08:00 - 22:00
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 relative bg-[#fdfbf7] overflow-hidden">
+        
+        <div class="container mx-auto px-6 relative z-10">
+            
+            <div class="relative w-full rounded-[3rem] bg-[#1a0f0a] overflow-hidden shadow-2xl shadow-lumiere-choco/20 group isolate">
+                
+                <div class="absolute inset-0">
+                    <img src="https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover opacity-30 mix-blend-overlay transition duration-[2s] group-hover:scale-105">
+                    
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#1a0f0a] via-[#1a0f0a]/90 to-[#1a0f0a]/40"></div>
+                    
+                    <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-lumiere-gold/10 rounded-full blur-[100px] animate-pulse"></div>
+                </div>
+
+                <div class="relative z-10 flex flex-col md:flex-row items-center justify-between p-10 md:p-20 gap-12">
+                    
+                    <div class="md:w-1/2 space-y-6 text-center md:text-left">
+                        <div class="inline-flex items-center gap-3 mb-2 justify-center md:justify-start">
+                            <span class="w-8 h-px bg-lumiere-gold"></span>
+                            <span class="font-script text-3xl text-lumiere-gold">Lumière Society</span>
+                            <span class="w-8 h-px bg-lumiere-gold"></span>
+                        </div>
+
+                        <h2 class="text-4xl md:text-6xl font-serif text-white leading-[1.1]">
+                            Unlock the <br>
+                            <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-[#d4af37] via-[#fcf6ba] to-[#aa771c]">Secret Menu</span>
+                        </h2>
+                        
+                        <p class="text-white/60 text-lg font-light leading-relaxed max-w-md mx-auto md:mx-0">
+                            Bergabunglah dengan lingkaran eksklusif kami. Nikmati akses prioritas ke menu musiman, undangan tasting privat, dan kejutan ulang tahun spesial.
+                        </p>
+                    </div>
+
+                    <div class="md:w-1/2 w-full max-w-md">
+                        <div class="bg-white/5 border border-white/10 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-xl relative overflow-hidden">
+                            
+                            <div class="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition duration-700 pointer-events-none"></div>
+
+                            <form class="space-y-4 relative z-10">
+                                <div class="space-y-1">
+                                    <label class="text-[10px] uppercase tracking-widest text-lumiere-gold font-bold ml-4">Email Address</label>
+                                    <input type="email" placeholder="madame@example.com" class="w-full bg-[#1a0f0a]/50 border border-white/10 rounded-full px-8 py-4 text-white placeholder-white/30 focus:outline-none focus:border-lumiere-gold/50 focus:bg-[#1a0f0a]/80 transition-all font-serif italic text-lg text-center md:text-left">
+                                </div>
+                                
+                                <button type="button" class="w-full py-4 bg-gradient-to-r from-[#d4af37] to-[#b38728] text-[#1a0f0a] rounded-full font-bold uppercase tracking-[0.2em] text-xs hover:shadow-[0_0_30px_rgba(212,175,55,0.4)] transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden group/btn">
+                                    <span class="relative z-10 flex items-center justify-center gap-2">
+                                        Rejoignez-Nous <i class="fa-solid fa-envelope-open-text group-hover/btn:translate-x-1 transition-transform"></i>
+                                    </span>
+                                    <div class="absolute inset-0 bg-white/20 translate-y-full group-hover/btn:translate-y-0 transition-transform duration-300"></div>
+                                </button>
+                            </form>
+                            
+                            <p class="text-center text-[10px] text-white/30 mt-6 font-light">
+                                By joining, you agree to receive our indulgent updates.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <footer class="bg-lumiere-choco text-lumiere-accent/60 py-20 border-t border-lumiere-gold/20 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-lumiere-gold to-transparent opacity-50"></div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="space-y-6">
+                    <span class="text-3xl font-serif font-bold text-white tracking-widest">LUMIÈRE</span>
+                    <p class="text-sm font-light leading-relaxed">Menghadirkan cita rasa autentik Paris ke meja Anda. Setiap gigitan adalah perayaan rasa dan tekstur.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-serif text-lg mb-6">Explore</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#" class="hover:text-lumiere-gold transition">Our Story</a></li>
+                        <li><a href="#" class="hover:text-lumiere-gold transition">Menu</a></li>
+                        <li><a href="#" class="hover:text-lumiere-gold transition">Locations</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-serif text-lg mb-6">Contact</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li>Senayan City, Jakarta</li>
+                        <li>+62 812 3456 7890</li>
+                        <li>bonjour@lumiere.id</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-serif text-lg mb-6">Newsletter</h4>
+                    <div class="flex border-b border-lumiere-accent/30 pb-2">
+                        <input type="email" placeholder="Your Email" class="bg-transparent w-full focus:outline-none text-white placeholder-lumiere-accent/30 text-sm">
+                        <button class="text-lumiere-gold font-bold uppercase text-xs hover:text-white transition">Join</button>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center text-xs border-t border-white/5 pt-8">
+                &copy; 2026 Lumière Patisserie. Crafted with <i class="fa-solid fa-heart text-red-500"></i> in Paris & Jakarta.
+            </div>
+        </div>
+    </footer>
+
+    <div x-show="searchOpen" class="relative z-[150]" style="display: none;">
+        <div class="fixed inset-0 bg-lumiere-base/90 backdrop-blur-xl transition-opacity" @click="searchOpen = false"></div>
+        <div class="fixed inset-0 overflow-y-auto p-4 sm:p-20">
+            <div class="relative max-w-3xl mx-auto mt-20">
+                <button @click="searchOpen = false" class="absolute -top-12 right-0 text-lumiere-choco hover:rotate-90 transition duration-300">
+                    <i class="fa-solid fa-xmark text-3xl"></i>
+                </button>
+                
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 left-6 text-2xl text-lumiere-gold"></i>
+                    <input x-ref="searchInput" x-model="searchQuery" type="text" placeholder="Search croissants, cakes..." 
+                           class="w-full bg-white border border-lumiere-gold/30 rounded-[2rem] py-6 pl-20 pr-8 text-2xl font-serif text-lumiere-choco placeholder:text-lumiere-choco/30 focus:outline-none focus:ring-2 focus:ring-lumiere-gold/50 shadow-2xl">
+                </div>
+
+                <div class="mt-10" x-show="searchQuery.length > 0">
+                    <p class="text-xs font-bold text-lumiere-choco/50 uppercase tracking-widest mb-6">Results</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <template x-for="item in searchResults" :key="item.id">
+                            <div class="flex items-center gap-4 bg-white p-4 rounded-xl shadow-sm hover:shadow-md cursor-pointer border border-transparent hover:border-lumiere-gold/30 transition group" @click="searchOpen = false; window.location.href='#menu'">
+                                <img :src="item.image" class="w-16 h-16 rounded-lg object-cover">
+                                <div>
+                                    <h4 class="font-serif font-bold text-lumiere-choco group-hover:text-lumiere-gold transition" x-text="item.name"></h4>
+                                    <p class="text-sm text-lumiere-choco/60" x-text="formatRupiah(item.price)"></p>
+                                </div>
+                            </div>
+                        </template>
+                        <div x-show="searchResults.length === 0" class="col-span-2 text-center py-10 opacity-50">
+                            <p>No delicacies found.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  <div x-show="cartOpen" class="relative z-[150]" style="display: none;">
+        <div class="fixed inset-0 bg-lumiere-choco/60 backdrop-blur-sm transition-opacity" 
+             x-show="cartOpen" x-transition.opacity @click="cartOpen = false"></div>
+        
+        <div class="fixed inset-y-0 right-0 w-full max-w-md bg-[#fdfbf7] shadow-2xl transform transition-transform duration-500 flex flex-col"
+             x-show="cartOpen" 
+             x-transition:enter="translate-x-full" x-transition:enter-end="translate-x-0"
+             x-transition:leave="translate-x-0" x-transition:leave-end="translate-x-full">
+            
+            <div class="p-6 bg-white border-b border-lumiere-gold/20 flex justify-between items-center shadow-sm relative z-10">
+                <div>
+                    <span class="text-[10px] text-lumiere-gold uppercase tracking-widest font-bold block mb-1">Mon Panier</span>
+                    <h2 class="text-2xl font-serif font-bold text-lumiere-choco">Your Box</h2>
+                </div>
+                <button @click="cartOpen = false" class="w-8 h-8 rounded-full border border-lumiere-choco/10 flex items-center justify-center hover:bg-lumiere-choco hover:text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 space-y-4">
+                <template x-for="item in cart" :key="item.id">
+                    <div class="flex gap-4 bg-white p-3 rounded-2xl border border-lumiere-choco/5 shadow-sm group hover:border-lumiere-gold/30 transition-colors">
+                        <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0">
+                            <img :src="item.image" class="w-full h-full object-cover">
+                        </div>
+                        
+                        <div class="flex-1 flex flex-col justify-between">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-serif font-bold text-lumiere-choco leading-tight text-sm" x-text="item.name"></h4>
+                                    <span class="text-[10px] text-lumiere-choco/50 uppercase tracking-wider" x-text="item.category"></span>
+                                </div>
+                                <span class="font-bold text-lumiere-gold text-sm" x-text="formatRupiah(item.price * item.quantity)"></span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center bg-[#fdfbf7] rounded-lg border border-lumiere-choco/10 h-8">
+                                    <button @click="updateQty(item.id, -1)" class="w-8 h-full text-lumiere-choco/60 hover:text-lumiere-choco hover:bg-lumiere-gold/10 rounded-l-lg transition">-</button>
+                                    <span class="text-xs font-bold text-lumiere-choco px-2" x-text="item.quantity"></span>
+                                    <button @click="updateQty(item.id, 1)" class="w-8 h-full text-lumiere-choco/60 hover:text-lumiere-choco hover:bg-lumiere-gold/10 rounded-r-lg transition">+</button>
+                                </div>
+                                <button @click="removeItem(item.id)" class="text-[10px] text-red-400 hover:text-red-600 underline opacity-0 group-hover:opacity-100 transition-opacity">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <div x-show="cart.length === 0" class="flex flex-col items-center justify-center h-full text-center opacity-40 py-10">
+                    <div class="w-20 h-20 rounded-full bg-lumiere-gold/10 flex items-center justify-center mb-4 text-3xl text-lumiere-gold">
+                        <i class="fa-solid fa-basket-shopping"></i>
+                    </div>
+                    <p class="font-serif text-lumiere-choco text-lg">Your box is empty.</p>
+                    <p class="text-sm">Let's fill it with joy!</p>
+                </div>
+            </div>
+
+            <div class="p-6 bg-white border-t border-lumiere-gold/20 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] z-20" x-show="cart.length > 0">
+                
+                <div class="space-y-3 mb-6">
+                    <div class="relative">
+                        <i class="fa-regular fa-user absolute left-4 top-1/2 -translate-y-1/2 text-lumiere-choco/40 text-xs"></i>
+                        <input x-model="customerName" type="text" placeholder="Your Name" 
+                               class="w-full bg-[#fdfbf7] border border-lumiere-choco/10 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-lumiere-gold focus:bg-white transition-all placeholder:text-lumiere-choco/30">
+                    </div>
+                    <div class="relative">
+                        <i class="fa-brands fa-whatsapp absolute left-4 top-1/2 -translate-y-1/2 text-lumiere-choco/40 text-xs"></i>
+                        <input x-model="customerPhone" type="tel" placeholder="WhatsApp Number (e.g. 0812...)" 
+                               class="w-full bg-[#fdfbf7] border border-lumiere-choco/10 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-lumiere-gold focus:bg-white transition-all placeholder:text-lumiere-choco/30">
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-tag absolute left-4 top-1/2 -translate-y-1/2 text-lumiere-choco/40 text-xs"></i>
+                            <input x-model="promoCode" type="text" placeholder="Promo Code" 
+                                   class="w-full bg-[#fdfbf7] border border-lumiere-choco/10 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-lumiere-gold focus:bg-white transition-all uppercase placeholder:normal-case placeholder:text-lumiere-choco/30">
+                        </div>
+                        <button @click="applyPromo()" class="bg-lumiere-choco text-lumiere-gold border border-lumiere-choco px-4 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-lumiere-gold hover:text-white hover:border-lumiere-gold transition-all">
+                            Apply
+                        </button>
+                    </div>
+                    <p x-show="promoMessage" x-text="promoMessage" 
+                       class="text-[10px] mt-2 ml-1" 
+                       :class="promoStatus === 'success' ? 'text-green-600 font-bold' : 'text-red-500'"></p>
+                </div>
+
+                <div class="space-y-2 mb-6 border-t border-dashed border-lumiere-choco/20 pt-4">
+                    <div class="flex justify-between text-xs text-lumiere-choco/70">
+                        <span>Subtotal</span>
+                        <span x-text="formatRupiah(cartTotal)"></span>
+                    </div>
+                    
+                    <div x-show="discountAmount > 0" class="flex justify-between text-xs text-green-600 font-bold">
+                        <span>Discount <span x-text="`(${appliedPromoCode})`" class="uppercase"></span></span>
+                        <span x-text="'- ' + formatRupiah(discountAmount)"></span>
+                    </div>
+
+                    <div x-show="isFreeShipping" class="flex justify-between text-xs text-green-600 font-bold">
+                        <span>Shipping</span>
+                        <span class="uppercase tracking-wider text-[10px] bg-green-100 px-2 py-0.5 rounded">Free</span>
+                    </div>
+
+                    <div class="flex justify-between text-xl font-serif font-bold text-lumiere-choco pt-2 border-t border-lumiere-choco/10">
+                        <span>Total</span>
+                        <span x-text="formatRupiah(grandTotal)"></span>
+                    </div>
+                </div>
+
+                <button @click="checkoutWhatsApp" class="w-full py-4 bg-lumiere-gold text-white rounded-xl font-bold uppercase tracking-[0.2em] text-xs hover:bg-lumiere-choco hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 group">
+                    <span>Checkout via WhatsApp</span>
+                    <i class="fa-brands fa-whatsapp text-lg group-hover:scale-110 transition-transform"></i>
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function lumiereApp() {
+            return {
+                cartOpen: false,
+                searchOpen: false,
+                searchQuery: '',
+                mobileMenu: false,
+                isScrolled: false,
+                activeCategory: 'All',
+                categories: ['All', 'Pastry', 'Whole Cake', 'Cookies', 'Hampers'],
+
+                products: [
+                    { id: 1, name: 'Croissant au Beurre', category: 'Pastry', price: 35000, image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80' },
+                    { id: 2, name: 'Pain au Chocolat', category: 'Pastry', price: 42000, image: 'https://images.unsplash.com/photo-1549593259-71286a635031?auto=format&fit=crop&w=600&q=80' },
+                    { id: 3, name: 'Strawberry Fraisier', category: 'Whole Cake', price: 650000, image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=600&q=80' },
+                    { id: 4, name: 'Macaron Box (12)', category: 'Hampers', price: 280000, image: 'https://images.unsplash.com/photo-1569864358642-9d1684040f43?auto=format&fit=crop&w=600&q=80' },
+                    { id: 5, name: 'Almond Croissant', category: 'Pastry', price: 48000, image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80' },
+                    { id: 6, name: 'Opera Cake', category: 'Whole Cake', price: 580000, image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80' },
+                    { id: 7, name: 'Sablé Diamant', category: 'Cookies', price: 120000, image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&q=80' },
+                    { id: 8, name: 'Luxury Hamper Set', category: 'Hampers', price: 1200000, image: 'https://images.unsplash.com/photo-1594911476101-7b79a556d788?auto=format&fit=crop&w=600&q=80' },
+                ],
+
+                flashItems: [
+                    { id: 101, name: 'Golden Croissant (Box of 3)', stock: 15, originalPrice: 120000, price: 85000, image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80' },
+                    { id: 102, name: 'Cinnamon Roll Warm', stock: 40, originalPrice: 45000, price: 30000, image: 'https://images.unsplash.com/photo-1509365465984-25801c43097c?auto=format&fit=crop&w=600&q=80' },
+                    { id: 103, name: 'Kouign-Amann', stock: 5, originalPrice: 55000, price: 38000, image: 'https://images.unsplash.com/photo-1587247796452-f47225c5065d?auto=format&fit=crop&w=600&q=80' },
+                ],
+
+                cart: [],
+
+
+                get filteredProducts() {
+                    if (this.activeCategory === 'All') return this.products;
+                    return this.products.filter(p => p.category === this.activeCategory);
+                },
+
+                get searchResults() {
+                    if (this.searchQuery === '') return [];
+                    const q = this.searchQuery.toLowerCase();
+                    return [...this.products, ...this.flashItems].filter(p => p.name.toLowerCase().includes(q));
+                },
+
+                get cartTotalItems() {
+                    return this.cart.reduce((total, item) => total + item.quantity, 0);
+                },
+
+                get cartTotal() {
+                    return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+                },
+                // --- UPDATE VARIABEL DI SINI ---
+                // Checkout Data
+                customerName: '',
+                customerPhone: '',
+                promoCode: '',
+                promoMessage: '',
+                promoStatus: '', // 'success' or 'error'
+                appliedPromoCode: '',
+                discountAmount: 0,
+                isFreeShipping: false,
+
+                // --- UPDATE COMPUTED PROPERTIES ---
+                get grandTotal() {
+                    return Math.max(0, this.cartTotal - this.discountAmount);
+                },
+
+                // --- FUNGSI BARU UNTUK PROMO & CHECKOUT ---
+                
+                applyPromo() {
+                    const code = this.promoCode.toUpperCase().trim();
+                    this.discountAmount = 0;
+                    this.isFreeShipping = false;
+                    this.promoStatus = 'error';
+                    this.appliedPromoCode = '';
+
+                    if (!code) {
+                        this.promoMessage = '';
+                        return;
+                    }
+
+                    // 1. PARIS20 (Diskon 20% New Member)
+                    if (code === 'PARIS20') {
+                        this.discountAmount = this.cartTotal * 0.20;
+                        this.promoMessage = 'Succès! 20% Discount applied.';
+                        this.promoStatus = 'success';
+                        this.appliedPromoCode = 'PARIS20';
+                    } 
+                    // 2. SWEETBOX (Diskon 15% Bundle)
+                    else if (code === 'SWEETBOX') {
+                        this.discountAmount = this.cartTotal * 0.15;
+                        this.promoMessage = 'Délicieux! 15% Bundle Saver applied.';
+                        this.promoStatus = 'success';
+                        this.appliedPromoCode = 'SWEETBOX';
+                    }
+                    // 3. GIFT50 (Potongan Rp 50.000)
+                    else if (code === 'GIFT50') {
+                        if (this.cartTotal >= 100000) { // Min order logic optional
+                            this.discountAmount = 50000;
+                            this.promoMessage = 'Merci! Rp 50.000 gift applied.';
+                            this.promoStatus = 'success';
+                            this.appliedPromoCode = 'GIFT50';
+                        } else {
+                            this.promoMessage = 'Min. order Rp 100.000 for this code.';
+                        }
+                    }
+                    // 4. FREESHIP (Gratis Ongkir - Label Only)
+                    else if (code === 'FREESHIP') {
+                        this.isFreeShipping = true;
+                        this.promoMessage = 'Voila! Free Shipping activated.';
+                        this.promoStatus = 'success';
+                        this.appliedPromoCode = 'FREESHIP';
+                    }
+                    else {
+                        this.promoMessage = 'Code invalid or expired.';
+                    }
+                },
+
+                checkoutWhatsApp() {
+                    // Validasi Input
+                    if (this.cart.length === 0) return;
+                    if (!this.customerName || !this.customerPhone) {
+                        alert("S'il vous plaît, isi Nama dan Nomor WhatsApp Anda.");
+                        return;
+                    }
+
+                    // Susun Item
+                    const itemsList = this.cart.map((i, index) => 
+                        `${index + 1}. ${i.name} (${i.quantity}x) - ${this.formatRupiah(i.price * i.quantity)}`
+                    ).join('%0a');
+
+                    // Susun Pesan
+                    let message = `*BONJOUR LUMIÈRE!* 🥐%0a`;
+                    message += `Saya ingin memesan:%0a%0a`;
+                    message += `*Customer:* ${this.customerName}%0a`;
+                    message += `*WhatsApp:* ${this.customerPhone}%0a%0a`;
+                    message += `*Order Details:*%0a${itemsList}%0a`;
+                    message += `--------------------------------%0a`;
+                    message += `Subtotal: ${this.formatRupiah(this.cartTotal)}%0a`;
+                    
+                    if (this.discountAmount > 0) {
+                        message += `Discount (${this.appliedPromoCode}): - ${this.formatRupiah(this.discountAmount)}%0a`;
+                    }
+                    if (this.isFreeShipping) {
+                        message += `Shipping: FREE (Promo)%0a`;
+                    }
+                    
+                    message += `*GRAND TOTAL: ${this.formatRupiah(this.grandTotal)}*%0a%0a`;
+                    message += `Mohon diproses, terima kasih! ✨`;
+
+                    // Buka WhatsApp
+                    window.open(`https://wa.me/6281234567890?text=${message}`, '_blank');
+                },
+
+                addToCart(product) {
+                    const existing = this.cart.find(i => i.id === product.id);
+                    if (existing) {
+                        existing.quantity++;
+                    } else {
+                        this.cart.push({ ...product, quantity: 1 });
+                    }
+                    this.cartOpen = true;
+                },
+
+                updateQty(id, change) {
+                    const item = this.cart.find(i => i.id === id);
+                    if (item) {
+                        item.quantity += change;
+                        if (item.quantity <= 0) this.removeItem(id);
+                    }
+                },
+
+                removeItem(id) {
+                    this.cart = this.cart.filter(i => i.id !== id);
+                },
+
+                formatRupiah(number) {
+                    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+                },
+
+                checkout() {
+                    if(this.cart.length === 0) return;
+                    const items = this.cart.map(i => `${i.name} (${i.quantity}x)`).join('%0a');
+                    const total = this.formatRupiah(this.cartTotal);
+                    window.open(`https://wa.me/6281234567890?text=Bonjour Lumière! Saya ingin pesan:%0a%0a${items}%0a%0aTotal: ${total}`, '_blank');
+                }
+            }
+        }
+
+        // Timer Logic
+        function timer() {
+            return {
+                hours: '02',
+                minutes: '59',
+                seconds: '59',
+                start() {
+                    setInterval(() => {
+                        const date = new Date();
+                        this.hours = String(23 - date.getHours()).padStart(2, '0');
+                        this.minutes = String(59 - date.getMinutes()).padStart(2, '0');
+                        this.seconds = String(59 - date.getSeconds()).padStart(2, '0');
+                    }, 1000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
